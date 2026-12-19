@@ -52,3 +52,59 @@ function escapeHtml(text) {
   div.textContent = text ?? "";
   return div.innerHTML;
 }
+
+
+
+// ====== FEATURE: Get / View tasks ======
+async function loadTodos() {
+  try {
+    const todos = await request(API_URL);
+    renderTodos(todos);
+    loadStats();
+  } catch (error) {
+    showMessage("Could not load tasks. Is the API running? (" + error.message + ")", true);
+  }
+}
+
+function renderTodos(todos) {
+  todoList.innerHTML = "";
+  emptyText.hidden = todos.length > 0;
+
+  todos.forEach(todo => {
+    const li = document.createElement("li");
+    li.className = "todo-item" + (todo.isCompleted ? " done" : "");
+    li.dataset.id = todo.id;
+
+    const dueText = todo.dueDate
+      ? "Due: " + new Date(todo.dueDate).toLocaleDateString()
+      : "No due date";
+
+    li.innerHTML = `
+      <input type="checkbox" class="toggle" ${todo.isCompleted ? "checked" : ""} title="Mark done / not done">
+      <div class="todo-content">
+        <div class="todo-title">${escapeHtml(todo.title)}</div>
+        ${todo.description ? `<div class="todo-desc">${escapeHtml(todo.description)}</div>` : ""}
+        <div class="todo-meta">
+          <span class="badge ${escapeHtml(todo.priority)}">${escapeHtml(todo.priority)}</span>${dueText}
+        </div>
+      </div>
+      <div class="actions">
+        <button class="small edit-btn">Edit</button>
+        <button class="small danger delete-btn">Delete</button>
+      </div>`;
+
+    todoList.appendChild(li);
+  });
+}
+
+async function loadStats() {
+  try {
+    const stats = await request(`${API_URL}/stats`);
+    statsText.textContent = `Total: ${stats.total} · Done: ${stats.completed} · Pending: ${stats.pending}`;
+  } catch {
+    statsText.textContent = "";
+  }
+}
+
+// Load tasks when the page opens
+loadTodos();
