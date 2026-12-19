@@ -108,3 +108,47 @@ async function loadStats() {
 
 // Load tasks when the page opens
 loadTodos();
+
+
+
+// ====== FEATURE: Add a task ======
+function getFormData() {
+  return {
+    title: titleInput.value.trim(),
+    description: descriptionInput.value.trim() || null,
+    isCompleted: isCompletedInput.checked,
+    priority: priorityInput.value,
+    dueDate: dueDateInput.value || null
+  };
+}
+
+function resetForm() {
+  form.reset();
+  todoIdInput.value = "";
+}
+
+async function addTodo(data) {
+  return request(API_URL, {
+    method: "POST",
+    body: JSON.stringify(data)
+  });
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault(); // stop the page from reloading
+
+  const data = getFormData();
+  if (!data.title) {
+    showMessage("Please enter a task title", true);
+    return;
+  }
+
+  try {
+    await addTodo(data);
+    showMessage("Task added!");
+    resetForm();
+    loadTodos();
+  } catch (error) {
+    showMessage("Could not add task: " + error.message, true);
+  }
+});
