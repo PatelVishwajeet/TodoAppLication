@@ -1,0 +1,54 @@
+// ====== Settings ======
+const API_URL = "http://localhost:5287/api/todos";
+
+// ====== Page elements ======
+const form = document.getElementById("todo-form");
+const formTitle = document.getElementById("form-title");
+const todoIdInput = document.getElementById("todo-id");
+const titleInput = document.getElementById("title");
+const descriptionInput = document.getElementById("description");
+const priorityInput = document.getElementById("priority");
+const dueDateInput = document.getElementById("dueDate");
+const isCompletedInput = document.getElementById("isCompleted");
+const completedWrapper = document.getElementById("completed-wrapper");
+const submitBtn = document.getElementById("submit-btn");
+const cancelBtn = document.getElementById("cancel-btn");
+const messageBox = document.getElementById("message");
+const todoList = document.getElementById("todo-list");
+const emptyText = document.getElementById("empty");
+const statsText = document.getElementById("stats");
+
+// ====== Helper: show a message for 3 seconds ======
+function showMessage(text, isError = false) {
+  messageBox.textContent = text;
+  messageBox.className = isError ? "message error" : "message";
+  messageBox.hidden = false;
+  setTimeout(() => (messageBox.hidden = true), 3000);
+}
+
+// ====== Helper: call the API ======
+async function request(url, options = {}) {
+  const response = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+    ...options
+  });
+
+  if (!response.ok) {
+    let errorText = `Error ${response.status}`;
+    try {
+      const data = await response.json();
+      errorText = data.message || data.title || errorText;
+    } catch { /* no JSON body */ }
+    throw new Error(errorText);
+  }
+
+  if (response.status === 204) return null; // No Content (after delete)
+  return response.json();
+}
+
+// ====== Helper: make text safe to show in HTML ======
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text ?? "";
+  return div.innerHTML;
+}

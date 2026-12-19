@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>📝 My To-Do List</h1>
+
+    <!-- Add / Edit form -->
+    <form id="todo-form" class="card">
+      <h2 id="form-title">Add a new task</h2>
+      <input type="hidden" id="todo-id">
+      <input type="text" id="title" placeholder="Task title" maxlength="200" required>
+      <textarea id="description" placeholder="Description (optional)"></textarea>
+      <div class="row">
+        <select id="priority">
+          <option value="Low">Low</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="High">High</option>
+        </select>
+        <input type="date" id="dueDate">
+      </div>
+      <label class="checkbox" id="completed-wrapper" hidden>
+        <input type="checkbox" id="isCompleted"> Mark as completed
+      </label>
+      <div class="row">
+        <button type="submit" id="submit-btn">Add Task</button>
+        <button type="button" id="cancel-btn" class="secondary" hidden>Cancel</button>
+      </div>
+    </form>
+
+    <p id="message" class="message" hidden></p>
+
+    <!-- Task list -->
+    <div class="card">
+      <div class="list-header">
+        <h2>Tasks</h2>
+        <span id="stats"></span>
+      </div>
+      <ul id="todo-list"></ul>
+      <p id="empty" class="empty" hidden>No tasks yet. Add one above!</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
